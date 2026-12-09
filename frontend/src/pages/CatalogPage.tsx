@@ -134,21 +134,34 @@ export function CatalogPage({ refreshKey }: CatalogPageProps) {
               key={product.id}
               className="overflow-hidden rounded-2xl border border-[#E5E4DF] bg-[#FFFFFF]"
             >
-              <div className="aspect-[4/3] overflow-hidden bg-[#F3F2EE]">
+              <button
+                type="button"
+                onClick={() => setSelectedProduct(product)}
+                aria-label={`Lihat detail ${product.name}`}
+                className="block aspect-[4/3] w-full cursor-pointer overflow-hidden bg-[#F3F2EE]"
+              >
                 <img
                   src={product.image_url}
                   alt={product.name}
                   onError={handleImageError}
                   className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
                 />
-              </div>
+              </button>
 
               <div className="space-y-2 p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#71717A]">
                   {product.category}
                 </p>
 
-                <h2 className="font-heading text-base font-semibold text-[#18181B]">{product.name}</h2>
+                <button
+                  type="button"
+                  onClick={() => setSelectedProduct(product)}
+                  className="block w-full text-left"
+                >
+                  <h2 className="font-heading text-base font-semibold text-[#18181B] hover:text-[#D95D39]">
+                    {product.name}
+                  </h2>
+                </button>
 
                 <p className="font-numeric text-lg font-semibold text-[#18181B]">
                   {formatPrice(product.price)}

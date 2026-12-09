@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState, type PointerEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Minus, PackageCheck, Plus, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { toast } from 'sonner'
@@ -12,11 +12,75 @@ interface ProductDetailModalProps {
   onClose: () => void
 }
 
+interface PanState {
+  x: number
+  y: number
+}
+
 export function ProductDetailModal({ product, onClose }: ProductDetailModalProps) {
   const { addToCart } = useCart()
   const [quantity, setQuantity] = useState(1)
   const [isZoomed, setIsZoomed] = useState(false)
   const [zoomScale, setZoomScale] = useState(1)
+  const [pan, setPan] = useState<PanState>({ x: 0, y: 0 })
+  const dragRef = useRef<{ startX: number; startY: number; baseX: number; baseY: number } | null>(null)
+  const didDragRef = useRef(false)
+
+  function openZoom() {
+    setZoomScale(1)
+    setPan({ x: 0, y: 0 })
+    setIsZoomed(true)
+  }
+
+  function closeZoom() {
+    setZoomScale(1)
+    setPan({ x: 0, y: 0 })
+    setIsZoomed(false)
+  }
+
+  function handleImagePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (zoomScale <= 1) {
+      return
+    }
+
+    dragRef.current = { startX: event.clientX, startY: event.clientY, baseX: pan.x, baseY: pan.y }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function handleImagePointerMove(event: PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current
+
+    if (!drag) {
+      return
+    }
+
+    const deltaX = event.clientX - drag.startX
+    const deltaY = event.clientY - drag.startY
+
+    if (Math.abs(deltaX) + Math.abs(deltaY) > 4) {
+      didDragRef.current = true
+    }
+
+    setPan({ x: drag.baseX + deltaX, y: drag.baseY + deltaY })
+  }
+
+  function handleImagePointerUp() {
+    dragRef.current = null
+  }
+
+  function handleImageClick() {
+    if (didDragRef.current) {
+      didDragRef.current = false
+      return
+    }
+
+    const nextScale = zoomScale > 1 ? 1 : 2
+    setZoomScale(nextScale)
+
+    if (nextScale === 1) {
+      setPan({ x: 0, y: 0 })
+    }
+  }
 
   return (
     <AnimatePresence>
@@ -49,10 +113,7 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
             <div className="overflow-y-auto flex-1">
               <button
                 type="button"
-                onClick={() => {
-                  setZoomScale(1)
-                  setIsZoomed(true)
-                }}
+                onClick={openZoom}
                 aria-label={`Perbesar foto ${product.name}`}
                 className="group relative block w-full cursor-zoom-in"
               >
@@ -96,7 +157,7 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                 </p>
               )}
 
-              <div className="mt-6 flex items-center justify-between">
+              <div className="mt-6 flex items-center justify-end gap-3">
                 <div className="inline-flex items-center gap-3 rounded-2xl border border-[#E5E4DF] bg-[#F3F2EE] px-3 py-2">
                   <button
                     type="button"
@@ -148,7 +209,7 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  onClick={() => setIsZoomed(false)}
+                  onClick={closeZoom}
                 >
                   <motion.div
                     className="relative flex max-h-[85vh] w-full max-w-4xl items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-black/40"
@@ -158,20 +219,38 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                     transition={{ duration: 0.25, ease: 'easeOut' }}
                     onClick={(event) => event.stopPropagation()}
                   >
+                    <div
+                      className="h-[70vh] w-full"
+                      style={{ transform: `translate(${pan.x}px, ${pan.y}px)` }}
+                      onPointerDown={handleImagePointerDown}
+                      onPointerMove={handleImagePointerMove}
+                      onPointerUp={handleImagePointerUp}
+                      onPointerCancel={handleImagePointerUp}
+                    >
                     <motion.img
                       src={product.image_url}
                       alt={product.name}
                       onError={handleImageError}
                       animate={{ scale: zoomScale }}
                       transition={{ duration: 0.3, ease: 'easeOut' }}
-                      onClick={() => setZoomScale((current) => (current > 1 ? 1 : 2))}
+                      onClick={handleImageClick}
+                      style={{ touchAction: 'none' }}
                       className={`h-[70vh] w-full object-cover ${zoomScale > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'}`}
                     />
+
+                    </div>
 
                     <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/20 bg-black/40 px-4 py-2 backdrop-blur-sm">
                       <button
                         type="button"
-                        onClick={() => setZoomScale((current) => Math.max(1, current - 1))}
+                        onClick={() => {
+                          const nextScale = Math.max(1, zoomScale - 1)
+                          setZoomScale(nextScale)
+
+                          if (nextScale === 1) {
+                            setPan({ x: 0, y: 0 })
+                          }
+                        }}
                         disabled={zoomScale <= 1}
                         aria-label="Zoom out"
                         className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-35"
@@ -192,10 +271,7 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          setZoomScale(1)
-                          setIsZoomed(false)
-                        }}
+                        onClick={closeZoom}
                         aria-label="Reset zoom"
                         className="rounded-full px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
                       >
@@ -203,7 +279,7 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                       </button>
                       <button
                         type="button"
-                        onClick={() => setIsZoomed(false)}
+                        onClick={closeZoom}
                         aria-label="Tutup zoom"
                         className="rounded-full p-2 text-white transition-colors hover:bg-white/20"
                       >

@@ -103,8 +103,8 @@ Contoh response checkout:
 ### Backend (Railway / Render)
 
 - Gunakan image Docker `backend/Dockerfile`.
-- Untuk SQLite persistent, mount volume ke lokasi database, misalnya `/app/database` atau sesuai konfigurasi `DB_DATABASE`.
-- Environment wajib: `APP_KEY`, `DB_CONNECTION=sqlite`, `DB_DATABASE=/app/database/database.sqlite`, `PORT`.
+- Untuk SQLite persistent, mount volume ke lokasi database, misalnya `/app/storage/sqlite` (pastikan folder `database/` milik proyek Laravel tidak tertimpa volume).
+- Environment wajib: `APP_KEY`, `DB_CONNECTION=sqlite`, `DB_DATABASE=/app/storage/sqlite/database.sqlite`, `PORT`.
 
 ### Frontend (Vercel)
 
