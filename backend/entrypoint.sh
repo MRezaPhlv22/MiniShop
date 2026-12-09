@@ -9,14 +9,10 @@ if [ ! -f "$DB_PATH" ]; then
   touch "$DB_PATH"
 fi
 
-if [ ! -f .env ]; then
-  cp .env.example .env
-fi
+# Hapus file .env jika terbawa agar tidak menimpa Variables Railway
+rm -f .env
 
-if [ -z "$APP_KEY" ]; then
-  php artisan key:generate --force
-fi
-
+php artisan config:clear
 php artisan migrate --force
 
 PRODUCT_COUNT=$(php -r '
