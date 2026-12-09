@@ -152,53 +152,98 @@ function ProductModal({ product, onClose, onSaved }: ProductModalProps) {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4 p-6">
-            <input
-              type="text"
-              value={form.name}
-              onChange={(event) => updateField('name', event.target.value)}
-              placeholder="Nama Produk"
-              required
-              className="w-full rounded-xl border border-[#E5E4DF] bg-[#FAFAF9] px-4 py-2.5 text-sm text-[#18181B] outline-none transition-colors placeholder:text-[#71717A] focus:border-[#D95D39]"
-            />
+            <div>
+              <label
+                htmlFor="product-name"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[#71717A]"
+              >
+                Nama Produk
+              </label>
+              <input
+                id="product-name"
+                type="text"
+                value={form.name}
+                onChange={(event) => updateField('name', event.target.value)}
+                placeholder="Nama Produk"
+                required
+                className="w-full rounded-xl border border-[#E5E4DF] bg-[#FAFAF9] px-4 py-2.5 text-sm text-[#18181B] outline-none transition-colors placeholder:text-[#71717A] focus:border-[#D95D39]"
+              />
+            </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <input
-                type="number"
-                value={form.price}
-                onChange={(event) => updateField('price', event.target.value)}
-                placeholder="Harga"
-                min={0}
-                required
-                className="w-full rounded-xl border border-[#E5E4DF] bg-[#FAFAF9] px-4 py-2.5 text-sm text-[#18181B] outline-none transition-colors focus:border-[#D95D39]"
-              />
+              <div>
+                <label
+                  htmlFor="product-price"
+                  className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[#71717A]"
+                >
+                  Harga
+                </label>
+                <input
+                  id="product-price"
+                  type="number"
+                  value={form.price}
+                  onChange={(event) => updateField('price', event.target.value)}
+                  placeholder="Harga"
+                  min={0}
+                  required
+                  className="w-full rounded-xl border border-[#E5E4DF] bg-[#FAFAF9] px-4 py-2.5 text-sm text-[#18181B] outline-none transition-colors focus:border-[#D95D39]"
+                />
+              </div>
 
-              <input
-                type="text"
-                value={form.category}
-                onChange={(event) => updateField('category', event.target.value)}
-                placeholder="Kategori"
-                required
-                className="w-full rounded-xl border border-[#E5E4DF] bg-[#FAFAF9] px-4 py-2.5 text-sm text-[#18181B] outline-none transition-colors placeholder:text-[#71717A] focus:border-[#D95D39]"
-              />
+              <div>
+                <label
+                  htmlFor="product-category"
+                  className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[#71717A]"
+                >
+                  Kategori
+                </label>
+                <input
+                  id="product-category"
+                  type="text"
+                  value={form.category}
+                  onChange={(event) => updateField('category', event.target.value)}
+                  placeholder="Kategori"
+                  required
+                  className="w-full rounded-xl border border-[#E5E4DF] bg-[#FAFAF9] px-4 py-2.5 text-sm text-[#18181B] outline-none transition-colors placeholder:text-[#71717A] focus:border-[#D95D39]"
+                />
+              </div>
 
-              <input
-                type="number"
-                value={form.stock}
-                onChange={(event) => updateField('stock', event.target.value)}
-                placeholder="Stok"
-                min={0}
-                required
-                className="w-full rounded-xl border border-[#E5E4DF] bg-[#FAFAF9] px-4 py-2.5 text-sm text-[#18181B] outline-none transition-colors focus:border-[#D95D39]"
-              />
+              <div>
+                <label
+                  htmlFor="product-stock"
+                  className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[#71717A]"
+                >
+                  Stok
+                </label>
+                <input
+                  id="product-stock"
+                  type="number"
+                  value={form.stock}
+                  onChange={(event) => updateField('stock', event.target.value)}
+                  placeholder="Stok"
+                  min={0}
+                  required
+                  className="w-full rounded-xl border border-[#E5E4DF] bg-[#FAFAF9] px-4 py-2.5 text-sm text-[#18181B] outline-none transition-colors focus:border-[#D95D39]"
+                />
+              </div>
 
-              <input
-                type="url"
-                value={form.image_url}
-                onChange={(event) => updateField('image_url', event.target.value)}
-                placeholder="URL Gambar"
-                required
-                className="w-full rounded-xl border border-[#E5E4DF] bg-[#FAFAF9] px-4 py-2.5 text-sm text-[#18181B] outline-none transition-colors placeholder:text-[#71717A] focus:border-[#D95D39]"
-              />
+              <div>
+                <label
+                  htmlFor="product-image-url"
+                  className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[#71717A]"
+                >
+                  URL Gambar
+                </label>
+                <input
+                  id="product-image-url"
+                  type="url"
+                  value={form.image_url}
+                  onChange={(event) => updateField('image_url', event.target.value)}
+                  placeholder="URL Gambar"
+                  required
+                  className="w-full rounded-xl border border-[#E5E4DF] bg-[#FAFAF9] px-4 py-2.5 text-sm text-[#18181B] outline-none transition-colors placeholder:text-[#71717A] focus:border-[#D95D39]"
+                />
+              </div>
             </div>
 
             {form.image_url && (
@@ -212,14 +257,23 @@ function ProductModal({ product, onClose, onSaved }: ProductModalProps) {
               </div>
             )}
 
-            <textarea
-              value={form.description}
-              onChange={(event) => updateField('description', event.target.value)}
-              placeholder="Deskripsi"
-              rows={4}
-              required
-              className="w-full rounded-xl border border-[#E5E4DF] bg-[#FAFAF9] px-4 py-2.5 text-sm text-[#18181B] outline-none transition-colors placeholder:text-[#71717A] focus:border-[#D95D39]"
-            />
+            <div>
+              <label
+                htmlFor="product-description"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[#71717A]"
+              >
+                Deskripsi
+              </label>
+              <textarea
+                id="product-description"
+                value={form.description}
+                onChange={(event) => updateField('description', event.target.value)}
+                placeholder="Deskripsi"
+                rows={4}
+                required
+                className="w-full rounded-xl border border-[#E5E4DF] bg-[#FAFAF9] px-4 py-2.5 text-sm text-[#18181B] outline-none transition-colors placeholder:text-[#71717A] focus:border-[#D95D39]"
+              />
+            </div>
 
             <div className="flex justify-end gap-2">
               <button
@@ -341,6 +395,7 @@ export default function AdminPage() {
   const [ordersLoading, setOrdersLoading] = useState(false)
   const [modalProduct, setModalProduct] = useState<Product | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null)
   const [orderDetail, setOrderDetail] = useState<Order | null>(null)
 
   const loadProducts = useCallback(
@@ -443,12 +498,16 @@ export default function AdminPage() {
   }
 
   function handleDelete(product: Product) {
-    if (!window.confirm(`Hapus produk "${product.name}"?`)) {
+    setProductToDelete(product)
+  }
+
+  function confirmDeleteProduct() {
+    if (!productToDelete) {
       return
     }
 
     void (async () => {
-      const response = await fetch(`${API_URL}/products/${product.id}`, {
+      const response = await fetch(`${API_URL}/products/${productToDelete.id}`, {
         method: 'DELETE',
       })
 
@@ -458,6 +517,7 @@ export default function AdminPage() {
       }
 
       toast.success('Produk berhasil dihapus.')
+      setProductToDelete(null)
       await loadProducts()
     })();
   }
@@ -638,6 +698,49 @@ export default function AdminPage() {
             </div>
           )}
         </section>
+      )}
+
+      {productToDelete && (
+        <motion.div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={() => setProductToDelete(null)}
+        >
+          <motion.div
+            className="w-full max-w-md rounded-2xl border border-[#E5E4DF] bg-[#FFFFFF] p-6"
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 className="font-heading text-lg font-bold text-[#18181B]">Hapus Produk?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#71717A]">
+              Produk "{productToDelete.name}" akan dihapus permanen. Tindakan ini tidak bisa
+              dibatalkan.
+            </p>
+
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setProductToDelete(null)}
+                className="rounded-full border border-[#E5E4DF] px-5 py-2.5 text-sm font-medium text-[#18181B] transition-colors hover:bg-[#F3F2EE]"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteProduct}
+                className="rounded-full bg-[#D95D39] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#C04D2B]"
+              >
+                Hapus Produk
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
       )}
 
       {isModalOpen && (
