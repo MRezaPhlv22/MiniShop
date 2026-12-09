@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Minus, PackageCheck, Plus, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { toast } from 'sonner'
@@ -17,14 +17,47 @@ interface PanState {
   y: number
 }
 
+const ZOOM_MIN = 1
+const ZOOM_MAX = 4
+
 export function ProductDetailModal({ product, onClose }: ProductDetailModalProps) {
   const { addToCart } = useCart()
   const [quantity, setQuantity] = useState(1)
   const [isZoomed, setIsZoomed] = useState(false)
-  const [zoomScale, setZoomScale] = useState(1)
+  const [zoomScale, setZoomScale] = useState(ZOOM_MIN)
+  const [isDragging, setIsDragging] = useState(false)
   const [pan, setPan] = useState<PanState>({ x: 0, y: 0 })
   const dragRef = useRef<{ startX: number; startY: number; baseX: number; baseY: number } | null>(null)
   const didDragRef = useRef(false)
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const zoomScaleRef = useRef(ZOOM_MIN)
+
+  useEffect(() => {
+    zoomScaleRef.current = zoomScale
+  }, [zoomScale])
+
+  useEffect(() => {
+    const node = containerRef.current
+
+    if (!node || !isZoomed) {
+      return
+    }
+
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault()
+      const delta = event.deltaY < 0 ? 0.5 : -0.5
+      const nextScale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoomScaleRef.current + delta))
+      setZoomScale(nextScale)
+
+      if (nextScale === ZOOM_MIN) {
+        setPan({ x: 0, y: 0 })
+      }
+    }
+
+    node.addEventListener('wheel', handleWheel, { passive: false })
+
+    return () => node.removeEventListener('wheel', handleWheel)
+  }, [isZoomed])
 
   function openZoom() {
     setZoomScale(1)
@@ -39,10 +72,11 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
   }
 
   function handleImagePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (zoomScale <= 1) {
+    if (zoomScale <= ZOOM_MIN) {
       return
     }
 
+    setIsDragging(true)
     dragRef.current = { startX: event.clientX, startY: event.clientY, baseX: pan.x, baseY: pan.y }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
@@ -65,19 +99,20 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
   }
 
   function handleImagePointerUp() {
+    setIsDragging(false)
     dragRef.current = null
   }
 
-  function handleImageClick() {
+  function handleImageToggle() {
     if (didDragRef.current) {
       didDragRef.current = false
       return
     }
 
-    const nextScale = zoomScale > 1 ? 1 : 2
+    const nextScale = zoomScale > ZOOM_MIN ? ZOOM_MIN : 2
     setZoomScale(nextScale)
 
-    if (nextScale === 1) {
+    if (nextScale === ZOOM_MIN) {
       setPan({ x: 0, y: 0 })
     }
   }
@@ -125,7 +160,7 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                 />
                 <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[#E5E4DF] bg-white/90 px-3 py-1.5 text-xs font-medium text-[#71717A] shadow-sm backdrop-blur-sm transition-colors group-hover:text-[#18181B]">
                   <ZoomIn className="h-3.5 w-3.5" />
-                  Klik gambar untuk memperbesar
+                  Klik dua kali untuk memperbesar
                 </span>
               </button>
 
@@ -148,7 +183,7 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
               ) : product.stock > 5 ? (
                 <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-bold text-emerald-700">
                   <PackageCheck className="h-4 w-4" />
-                  Tersedia: {product.stock} unit
+                  Stok: {product.stock} unit
                 </p>
               ) : (
                 <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-sm font-bold text-amber-800">
@@ -220,7 +255,8 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                     onClick={(event) => event.stopPropagation()}
                   >
                     <div
-                      className="h-[70vh] w-full"
+                      ref={containerRef}
+                      className="h-[70vh] w-full select-none"
                       style={{ transform: `translate(${pan.x}px, ${pan.y}px)` }}
                       onPointerDown={handleImagePointerDown}
                       onPointerMove={handleImagePointerMove}
@@ -233,9 +269,11 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                       onError={handleImageError}
                       animate={{ scale: zoomScale }}
                       transition={{ duration: 0.3, ease: 'easeOut' }}
-                      onClick={handleImageClick}
+                      onDoubleClick={handleImageToggle}
+                      onDragStart={(event) => event.preventDefault()}
+                      draggable={false}
                       style={{ touchAction: 'none' }}
-                      className={`h-[70vh] w-full object-cover ${zoomScale > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'}`}
+                      className={`h-[70vh] w-full object-cover ${zoomScale > ZOOM_MIN ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'}`}
                     />
 
                     </div>
@@ -244,26 +282,26 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                       <button
                         type="button"
                         onClick={() => {
-                          const nextScale = Math.max(1, zoomScale - 1)
+                          const nextScale = Math.max(ZOOM_MIN, zoomScale - 1)
                           setZoomScale(nextScale)
 
-                          if (nextScale === 1) {
+                          if (nextScale === ZOOM_MIN) {
                             setPan({ x: 0, y: 0 })
                           }
                         }}
-                        disabled={zoomScale <= 1}
+                        disabled={zoomScale <= ZOOM_MIN}
                         aria-label="Zoom out"
                         className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-35"
                       >
                         <ZoomOut className="h-4 w-4" />
                       </button>
                       <span className="min-w-[2.5rem] text-center font-mono text-sm font-semibold tabular-nums text-white">
-                        {zoomScale}x
+                        {Number(zoomScale.toFixed(1))}x
                       </span>
                       <button
                         type="button"
-                        onClick={() => setZoomScale((current) => Math.min(2, current + 1))}
-                        disabled={zoomScale >= 2}
+                        onClick={() => setZoomScale(Math.min(ZOOM_MAX, zoomScale + 1))}
+                        disabled={zoomScale >= ZOOM_MAX}
                         aria-label="Zoom in"
                         className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-35"
                       >

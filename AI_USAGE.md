@@ -11,7 +11,7 @@ Dokumen ini mencatat penggunaan *AI coding assistant* selama proses pengembangan
 
 ## 2. Contoh Prompt untuk Bagian Krusial
 
-### Contoh 1: Logika Transaksi Checkout & Pengurangan Stok (Backend — Laravel)
+### Prompt 1: Logika Transaksi Checkout & Pengurangan Stok (Backend — Laravel)
 
 **Konteks & Tujuan:**  
 Menjamin integritas data stok produk saat terjadi transaksi *checkout*, mencegah stok menjadi negatif (*race condition*), serta memastikan perhitungan total harga berasal dari database server agar tidak dapat dimanipulasi dari sisi *client*.
@@ -34,7 +34,7 @@ Melakukan pengujian manual menggunakan skenario pembelian melebihi stok yang ter
 
 ---
 
-### Contoh 2: Logika Cart Drawer, Kalkulasi Otomatis & Alur Checkout (Frontend — React)
+### Prompt 2: Logika Cart Drawer, Kalkulasi Otomatis & Alur Checkout (Frontend — React)
 
 **Konteks & Tujuan:**  
 Mengelola interaksi keranjang belanja (*Cart Drawer*), membatasi perubahan kuantitas agar tidak melebihi stok tersedia, menangani *loading state* saat *checkout* untuk mencegah *double-submit*, serta menyinkronkan ulang stok katalog setelah transaksi berhasil.

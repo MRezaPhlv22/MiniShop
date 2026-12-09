@@ -30,7 +30,7 @@ export default function App() {
             onOrderComplete={() => setRefreshKey((key) => key + 1)}
           />
 
-          <Toaster position="top-right" richColors />
+          <Toaster position="top-right" richColors offset={80} />
         </div>
       </BrowserRouter>
     </CartProvider>
