@@ -11,8 +11,10 @@ class ProductController extends Controller
     public function index(Request $request): JsonResponse
     {
         $products = Product::query()
-            ->when($request->query('search'), fn ($q, $search) => $q->where('name', 'like', "%{$search}%"))
-            ->when($request->query('category'), fn ($q, $category) => $q->where('category', $category))
+            ->when($request->filled('search'), fn ($q) => $q->where('name', 'like', '%'.$request->query('search').'%'))
+            ->when($request->filled('category') && strtolower($request->category) !== 'semua', function ($q) use ($request) {
+                $q->where('category', $request->category);
+            })
             ->latest()
             ->get();
 
